@@ -1,0 +1,15 @@
+# Tool names are checked against the release on every build (scripts/release_facts.py).
+- { name: "Start from a requirement", text: "Pick an architecture, then size power trees, filters and matching networks.", tools: [synthesize_design, synthesize_power_tree, synthesize_filter] }
+- { name: "Build from a description", text: "A short JSON circuit becomes a KiCad project with a schematic and a board. Rebuilding keeps your hand edits to the schematic.", tools: [build_project, describe_circuit] }
+- { name: "Bring your own board", text: "Review a finished project before you order it, or read an existing schematic in and carry on from there.", tools: [design_review, schematic_to_spec, verify] }
+- { name: "Look past ERC", text: "Power and boot sequence, strap conflicts, voltage mismatches, derating and isolation.", tools: [analyze_power_tree, check_strap_conflicts_tool, check_derating_tool] }
+- { name: "Place", text: "Placement against the layout rules in the manufacturer's datasheet, with the reason a spot isn't legal.", tools: [place_board, place_to_match_datasheet, check_placement] }
+- { name: "Route", text: "Freerouting, KiCadRoutingTools or both, differential pairs, matched lengths and planes. KiCad's DRC decides which result wins.", tools: [autoroute, route_diff_pairs, diagnose_routability] }
+- { name: "Power, signal and heat", text: "Voltage drop, rail impedance, trace impedance, IBIS eyes, via current and temperature.", tools: [analyze_pdn_tool, analyze_impedance_tool, analyze_thermal_tool] }
+- { name: "Simulate circuits", text: "ngspice on the built schematic, with sweeps, Monte Carlo and worst case.", tools: [spice_simulate, spice_monte_carlo, spice_worst_case] }
+- { name: "RF and antennas", text: "Full-wave openEMS solves, inverted-F and dual-band antennas, matching, and the effect of a housing.", tools: [openems_simulate_net, openems_antenna_gate, synthesize_dual_band_antenna] }
+- { name: "Find real parts", text: "Search DigiKey, Mouser, LCSC and JLCPCB, compare candidates from their datasheets, and record why one won.", tools: [find_parts_all, resolve_supply, compare_parts] }
+- { name: "Make missing parts", text: "Footprints, symbols, connectors and 3D bodies when no library has them.", tools: [generate_part, calculate_land_pattern, search_kicad_library] }
+- { name: "Hand over to firmware", text: "A pin table from KiCad's netlist and a Zephyr board skeleton, with pins checked against what the MCU can do.", tools: [export_pin_map, check_pinmux, suggest_pin_swaps] }
+- { name: "Send it to the fab", text: "Gerbers, drill, placement, BOM, PDFs and STEP with a checksummed manifest, plus panels and price estimates.", tools: [export_fab_package, panelize_board, quote_board] }
+- { name: "Edit an open board", text: "Move, turn and route on the board that is open in KiCad, with a DRC comparison after each change.", tools: [ipc_move_footprint, ipc_add_track, ipc_rollback_batch] }

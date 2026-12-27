@@ -1,0 +1,10 @@
+# What each tool profile is for. The number of tools comes from the release.
+- { name: design, text: "One board, from a description to fab files" }
+- { name: review, text: "Check a finished board before you order it" }
+- { name: authoring, text: "Schematics: build, edit, simulate" }
+- { name: layout, text: "Placement, routing and 3D fit" }
+- { name: sourcing, text: "Find, price and make parts" }
+- { name: analysis, text: "Power, signal, heat and safety checks" }
+- { name: fab, text: "Fab files, panels, quotes" }
+- { name: rf, text: "Impedance, matching, full-wave solves" }
+- { name: antenna, text: "An antenna from part choice to fab" }

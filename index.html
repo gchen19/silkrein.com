@@ -1,0 +1,221 @@
+---
+layout: default
+---
+{% comment %}Facts that change with a release come from _data/release.json, which each build fills (scripts/release_facts.py). Don't type them here.{% endcomment %}{% assign rel = site.data.release %}{% assign repo = "https://github.com/gchen19/SilkRein" %}
+<header class="band hero" id="top">
+ <div class="wrap">
+  <nav aria-label="Main">
+   <a class="brand" href="#top">SilkRein</a>
+   <a href="#demo">Demo</a>
+   <a href="#checks">Checks</a>
+   <a href="#tools">Tools</a>
+   <a href="#install">Install</a>
+   <a href="#limits">Limits</a>
+   <a href="{{ repo }}">GitHub</a>
+  </nav>
+  <div class="top">
+   <div>
+    <h1>PCB design for AI agents, checked by KiCad</h1>
+    <p class="lede">SilkRein is an open-source MCP server for KiCad 10. It gives Claude and other AI agents {% if rel.tools_total %}{{ rel.tools_total }}{% else %}hundreds of{% endif %} tools to draw schematics, lay out and route boards, choose parts, simulate, and export fab files, with results from KiCad's own checks at each step.</p>
+    <div class="cmd"><code id="c-hero">pip install silkrein</code><button class="copy" data-copy="c-hero">Copy</button></div>
+    <div class="ctas">
+     <a class="btn p" href="#install">Install guide</a>
+     <a class="btn s" href="{{ repo }}">View on GitHub</a>
+    </div>
+    <dl class="facts">
+     <div><dt>Latest release{% if rel.date and rel.date != "" %}, {{ rel.date | date: "%-d %b %Y" }}{% endif %}</dt><dd><a href="{{ rel.url }}">v{{ rel.version }}{% if rel.alpha %}, alpha{% endif %}</a></dd></div>
+     <div><dt>Open source</dt><dd>Apache-2.0</dd></div>
+     <div><dt>You need</dt><dd>KiCad 10</dd></div>
+    </dl>
+   </div>
+   <figure class="board">
+    <img src="{{ '/assets/board.svg' | relative_url }}" width="860" height="920" alt="The SilkRein logo as a circuit board: loose connections from a chip are gathered into an S-shaped ribbon of seven red traces that ends in a row of gold pads">
+   </figure>
+  </div>
+ </div>
+</header>
+
+<main>
+<section class="band" id="demo">
+ <div class="wrap">
+  <h2>From one prompt to a fab package</h2>
+  <p class="lede">A 9 V LED blinker on a 40 × 30 mm board. The agent makes the calls, SilkRein answers, and the first build is turned down.</p>
+  <div class="feature">
+   <video controls muted playsinline preload="none" poster="{{ '/assets/demos/blinker.jpg' | relative_url }}" width="1280" height="720" aria-label="Recording: a 555 LED blinker from prompt to fab package">
+    <source src="{{ '/assets/demos/blinker.mp4' | relative_url }}" type="video/mp4">
+    <a href="{{ '/assets/demos/blinker.mp4' | relative_url }}">Download the recording (MP4)</a>
+   </video>
+   <ol class="run">
+    <li><b>Sized</b><span>A 555 timer template is sized to blink at 1.92 Hz.</span></li>
+    <li class="fail"><b>Refused</b><span>24 pads would sit off the board, which KiCad's DRC alone would not catch.</span></li>
+    <li class="pass"><b>Placed and checked</b><span>0 ERC errors, 0 DRC violations, and the netlist matches pin for pin.</span></li>
+    <li class="pass"><b>Routed</b><span>Freerouting takes it from 17 open connections to 0.</span></li>
+    <li class="pass"><b>Packed for the fab</b><span>Gerbers, drill, BOM, placement and STEP, after one more DRC.</span></li>
+   </ol>
+  </div>
+  <div class="outs">
+   <figure><div><img src="{{ '/assets/demos/blinker-schematic.png' | relative_url }}" alt="Generated schematic of the blinker: a 9 V header, NE555, timing resistors and capacitors, and a red LED" width="756" height="400" loading="lazy"></div><figcaption>The schematic it drew</figcaption></figure>
+   <figure><div><img src="{{ '/assets/demos/blinker-placed.png' | relative_url }}" alt="The nine parts placed on the board, not yet routed" width="958" height="730" loading="lazy"></div><figcaption>Nine parts placed</figcaption></figure>
+   <figure><div><img src="{{ '/assets/demos/blinker-routed.png' | relative_url }}" alt="The routed board with a ground pour on the back" width="958" height="730" loading="lazy"></div><figcaption>Routed, with a ground pour</figcaption></figure>
+  </div>
+  <p class="fine">Recorded live on 23 December 2026 with KiCad 10.0.9 and Freerouting 2.5.0; playback is sped up. It ran on a development version whose schematic layout can differ from the release. <a href="{{ repo }}/blob/main/docs/demos/blinker/transcript.jsonl">Read all nine calls</a>.</p>
+ </div>
+</section>
+
+<section class="band tint" id="checks">
+ <div class="wrap">
+  <h2>When a design falls short, you get the number</h2>
+  <p class="lede">Seven more recordings, each a small problem with a hard limit. The numbers are what the server returned, and each one says what it doesn't cover.</p>
+  <div class="demos">
+  {% for d in site.data.demos %}
+   <article id="{{ d.id | replace: '_', '-' }}">
+    <video controls muted playsinline preload="none" poster="{{ '/assets/demos/' | append: d.id | append: '.jpg' | relative_url }}" width="1280" height="720" aria-label="Recording: {{ d.title | escape }}">
+     <source src="{{ '/assets/demos/' | append: d.id | append: '.mp4' | relative_url }}" type="video/mp4">
+    </video>
+    <div class="body">
+     <h3>{{ d.title | escape }}</h3>
+     <p class="ask">{{ d.ask | escape }}</p>
+     <ul class="tries">{% for t in d.tries %}
+      <li class="{{ t.state }}"><b>{{ t.value | escape }}</b><span>{{ t.note | escape }}</span></li>{% endfor %}
+     </ul>
+     <p>{{ d.text | escape }}</p>
+     <p class="limit"><b>Not covered:</b> {{ d.limit | escape }} <a href="{{ repo }}/blob/main/docs/demos/{{ d.id }}/transcript.jsonl">Transcript</a></p>
+    </div>
+   </article>
+  {% endfor %}
+  </div>
+ </div>
+</section>
+
+<section class="band" id="tools">
+ <div class="wrap">
+  <h2>{% if rel.tools_total %}{{ rel.tools_total }}{% else %}Hundreds of{% endif %} tools, from requirement to fab files</h2>
+  <p class="lede">Ask in plain words and the agent picks the tools. These are some of them.</p>
+  <dl class="bom">
+  {% for c in site.data.capabilities %}
+   <div><dt>{{ c.name | escape }}</dt><dd><p>{{ c.text | escape }}</p><code>{{ c.tools | join: ', ' }}</code></dd></div>
+  {% endfor %}
+  </dl>
+ </div>
+</section>
+
+<section class="band ink" id="how">
+ <div class="wrap">
+  <h2>KiCad has the last word</h2>
+  <div class="three">
+   <div><h3>Real KiCad files</h3><p>SilkRein writes the schematic, board and project files themselves. KiCad doesn't have to be open, except to edit a board live, and you can open and change the result like any other project.</p></div>
+   <div><h3>Every change is checked</h3><p>Schematic edits come back with the change in ERC results, and board edits with the change in DRC. A router's own report is never the verdict.</p></div>
+   <div><h3>Unknown is not a pass</h3><p>A check that couldn't run says so. Missing data reads “unknown” or “not assessed”, so the agent and you can see what is still open.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="install">
+ <div class="wrap">
+  <h2>Install SilkRein</h2>
+  <p class="lede">First install <a href="https://www.kicad.org/download/">KiCad 10</a> in its usual place, and SilkRein finds it. Then pick where you work.</p>
+  <div class="inst">
+   <div>
+    <div class="tabs" role="tablist" aria-label="Where you work">
+     <button role="tab" id="t-desktop" aria-controls="p-desktop" aria-selected="true">Claude desktop app</button>
+     <button role="tab" id="t-code" aria-controls="p-code" aria-selected="false" tabindex="-1">Claude Code</button>
+     <button role="tab" id="t-other" aria-controls="p-other" aria-selected="false" tabindex="-1">Other MCP clients</button>
+     <button role="tab" id="t-shell" aria-controls="p-shell" aria-selected="false" tabindex="-1">Shell and CI</button>
+    </div>
+    <div class="panel" role="tabpanel" id="p-desktop" aria-labelledby="t-desktop">
+     <p>For chat and Cowork, with no terminal and no Python to install.</p>
+     <ol>
+      <li>Download <code>{{ rel.mcpb }}</code> from the <a href="{{ rel.url }}">latest release</a>.</li>
+      <li>Open it, or drag it onto <b>Extensions</b> in Claude's settings, and choose <b>Install</b>.</li>
+      <li>Ask Claude: “Which version of SilkRein is running, and did it find KiCad?”</li>
+     </ol>
+     <p>The first start downloads about 230 MB and can take a few minutes. The <a href="{{ repo }}/blob/main/docs/desktop_extension.md">extension guide</a> covers the settings.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="p-code" aria-labelledby="t-code" hidden>
+     <p>You need Python {% if rel.python_min %}{{ rel.python_min }}{% else %}3.11{% endif %} or newer.</p>
+     <div class="pre"><pre id="c-code">pip install silkrein
+claude mcp add silkrein -- silkrein</pre><button class="copy" data-copy="c-code">Copy</button></div>
+     <p>Then ask Claude which SilkRein version is running.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="p-other" aria-labelledby="t-other" hidden>
+     <p>Any client that starts a local MCP server works. With <a href="https://docs.astral.sh/uv/">uv</a>, nothing has to be installed first:</p>
+     <div class="pre"><pre id="c-other">{
+  "mcpServers": {
+    "silkrein": { "command": "uvx", "args": ["silkrein"] }
+  }
+}</pre><button class="copy" data-copy="c-other">Copy</button></div>
+     <p>If you installed it with pip, the command is <code>silkrein</code> with no arguments.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="p-shell" aria-labelledby="t-shell" hidden>
+     <p>Every tool that works on files is also a command, with exit codes for scripts and CI.</p>
+     <div class="pre"><pre id="c-shell">pip install silkrein
+silkrein verify board.kicad_pro
+silkrein tools impedance</pre><button class="copy" data-copy="c-shell">Copy</button></div>
+     <p>Exit code 0 is clean, 1 found something, 2 did not finish, and 3 means part of it wasn't assessed. <a href="{{ repo }}/blob/main/docs/command_line.md">Command line guide</a></p>
+    </div>
+    <h3 class="sub">Programs you add when you need them</h3>
+    <p class="soft">A tool whose program is missing says so.</p>
+    <dl class="adds">
+     <div><dt>Autorouting</dt><dd><a href="https://github.com/freerouting/freerouting">Freerouting</a> and Java 25</dd></div>
+     <div><dt>Circuit simulation</dt><dd><a href="https://ngspice.sourceforge.io/">ngspice</a></dd></div>
+     <div><dt>Field solving, antennas</dt><dd><a href="https://www.openems.de/">openEMS</a></dd></div>
+     <div><dt>Prices and stock</dt><dd>Your own free <a href="{{ repo }}/blob/main/docs/supplier_keys.md">DigiKey and Mouser keys</a></dd></div>
+    </dl>
+   </div>
+   <aside>
+    <h3>Load only the tools you need</h3>
+    <p>Every tool an agent can see uses up some of its context. Set <code>KICAD_MCP_TOOL_PROFILE</code> to one of these, or to several with commas. The desktop extension starts with design and review{% if rel.tools_bundle %}, {{ rel.tools_bundle }} tools together{% endif %}.</p>
+    <ul class="profiles">
+    {% for p in site.data.profiles %}{% assign n = rel.profiles[p.name] %}{% if n %}
+     <li><code>{{ p.name }}</code><i style="--w:{{ n | times: 100 | divided_by: rel.tools_total }}%"></i><b>{{ n }}</b><span>{{ p.text | escape }}</span></li>{% endif %}{% endfor %}
+    </ul>
+   </aside>
+  </div>
+ </div>
+</section>
+
+<section class="band tint" id="limits">
+ <div class="wrap">
+  <h2>Alpha: review the board yourself before you order it</h2>
+  <div class="two">
+   <ul class="plain">
+    <li><b>A passing check isn't proof.</b> Some checks still pass on a faulty design. A review that planted 251 faults to find the holes is <a href="{{ repo }}/issues/843">tracked in the open</a>, finding by finding.</li>
+    <li><b>Tools can change in any release.</b> Names, arguments and results aren't settled yet, so pin a version if you depend on one.</li>
+    <li><b>Dense boards may route only partly.</b> The agent can ask why a net won't route and try again, but expect to iterate.</li>
+    <li><b>Large schematics take time.</b> Drawing one can run for longer than a chat app waits. The build goes on, and you can ask for its status.</li>
+   </ul>
+   <div>
+    <p>The known quirks and blind spots are written down in <a href="{{ repo }}/blob/main/LIMITATIONS.md">LIMITATIONS.md</a>. If you find another, <a href="{{ repo }}/issues">open an issue</a>.</p>
+    <h3>It runs on your computer</h3>
+    <p>SilkRein has no accounts and collects nothing. It contacts a supplier or another service only when a tool needs it, and your AI client sends its own provider what the tools return. <a href="{{ repo }}/blob/main/PRIVACY.md">What leaves your computer, and when</a></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="get">
+ <div class="wrap">
+  <h2>Where to get it</h2>
+  {% if rel.summary and rel.summary != "" %}<p class="lede"><b>New in v{{ rel.version }}:</b> {{ rel.summary | markdownify | remove: '<p>' | remove: '</p>' | strip }} <a href="{{ rel.url }}">Release notes</a></p>{% endif %}
+  <div class="get">
+   <a href="{{ repo }}"><h3>GitHub</h3><p>Source, docs and issues</p><code>gchen19/SilkRein</code></a>
+   <a href="https://pypi.org/project/silkrein/"><h3>PyPI</h3><p>The package that pip and uvx install</p><code>silkrein</code></a>
+   <a href="{{ rel.url }}"><h3>Claude desktop extension</h3><p>One file, attached to each release</p><code>{{ rel.mcpb }}</code></a>{% if rel.registry %}
+   <div><h3>MCP Registry</h3><p>For clients that search the registry</p><code>io.github.gchen19/silkrein</code></div>{% endif %}
+  </div>
+  <div class="two credits">
+   <div>
+    <h3>Built on other people's work</h3>
+    <p><a href="https://www.kicad.org/">KiCad</a> does the checking, plotting and exporting. <a href="https://github.com/freerouting/freerouting">Freerouting</a> and <a href="https://github.com/drandyhaas/KiCadRoutingTools">KiCadRoutingTools</a> by drandyhaas route the boards, <a href="https://ngspice.sourceforge.io/">ngspice</a> simulates circuits and <a href="https://www.openems.de/">openEMS</a> solves fields. The schematic wiring uses algorithms from tscircuit's <a href="https://github.com/tscircuit/schematic-trace-solver">schematic-trace-solver</a>. The <a href="{{ repo }}/blob/main/THIRD_PARTY_NOTICES.md">full list</a> has every license.</p>
+    <p>SilkRein is not affiliated with the KiCad project.</p>
+   </div>
+   <div>
+    <h3>Need the enclosure too?</h3>
+    <p><a href="https://www.ankusdrive.com/">AnkusDrive</a> is the mechanical counterpart: an MCP server for CAD, drawings and FEM in FreeCAD, from the same maker.</p>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+{% include footer.html %}
+<script src="{{ '/assets/site.js' | relative_url }}"></script>

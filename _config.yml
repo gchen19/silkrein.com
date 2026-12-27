@@ -1,0 +1,16 @@
+title: SilkRein
+description: "Open-source KiCad MCP server. Claude and other AI agents design, check, route and source real PCBs in KiCad 10, then export the fab files."
+url: "https://www.silkrein.com"
+baseurl: ""
+markdown: kramdown
+kramdown:
+  input: GFM
+plugins:
+  - jekyll-sitemap
+exclude:
+  - README.md
+  - scripts
+  - LICENSE
+  - Gemfile
+  - Gemfile.lock
+  - vendor

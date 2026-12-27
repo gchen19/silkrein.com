@@ -1,0 +1,23 @@
+{
+  "version": "0.0.3",
+  "url": "https://github.com/gchen19/SilkRein/releases/tag/v0.0.3",
+  "date": "2026-12-27T17:36:28Z",
+  "mcpb": "silkrein-0.0.3.mcpb",
+  "summary": "Fixes two installs that could not start, and adds two ways to install.",
+  "python_min": "3.11",
+  "alpha": true,
+  "tools_total": 265,
+  "profiles": {
+    "design": 60,
+    "review": 39,
+    "authoring": 77,
+    "layout": 98,
+    "rf": 83,
+    "antenna": 112,
+    "analysis": 68,
+    "sourcing": 54,
+    "fab": 57
+  },
+  "tools_bundle": 81,
+  "registry": false
+}

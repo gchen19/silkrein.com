@@ -1,0 +1,63 @@
+# The recorded demos after the blinker. Every number is from the caption or the
+# poster of the demo in SilkRein's README and docs/demos/, recorded live.
+# state: fail | pass | info
+- id: antenna
+  title: "A 2.4 GHz antenna, judged on the board file"
+  ask: "Every part of the 2.400 to 2.4835 GHz band must reflect less than −10 dB."
+  tries:
+    - { state: fail, value: "−5.9 dB", note: "Refused. The textbook arm resonates at 2.747 GHz, 13% high" }
+    - { state: pass, value: "−21.6 dB", note: "Passes. Tuning lengthens the arm from 19.0 to 22.1 mm" }
+  text: "The gate reads the .kicad_pcb and solves it from scratch with openEMS, so it judges the copper, not the tuner's opinion of it."
+  limit: "Free space only: no enclosure or hand nearby."
+- id: filter
+  title: "A filter held to its Bode mask"
+  ask: "At most 3 dB down at 1 kHz and at least 40 dB down at 5 kHz."
+  tries:
+    - { state: fail, value: "−28.2 dB", note: "Fails at 5 kHz with a 2nd-order guess" }
+    - { state: pass, value: "−42.2 dB", note: "Passes with order 3, sized and rebuilt in one call" }
+  text: "ngspice runs on the schematic that was built, not on the formula behind it."
+  limit: "Simulated with a generic op-amp model, not a chosen part."
+- id: pdn_ac
+  title: "Decoupling an ESP32-C3's 3.3 V rail"
+  ask: "Stay under 100 mΩ up to 100 MHz for 0.5 A radio bursts."
+  tries:
+    - { state: fail, value: "419 mΩ", note: "10 µF alone, at 100 MHz" }
+    - { state: fail, value: "107 mΩ", note: "Adding 100 nF and 10 nF rings at 11.5 MHz" }
+    - { state: pass, value: "37 mΩ", note: "1 µF capacitors bridge the gap" }
+  text: "The tool finds the bypass capacitors on the built board and sweeps the rail's impedance."
+  limit: "A lumped model: it doesn't see that the placer left the capacitors 8 to 12 mm from the module."
+- id: pdn_dc
+  title: "Voltage drop on a 5 V LED splitter"
+  ask: "Three 1 A outputs, each within 100 mV of the input."
+  tries:
+    - { state: fail, value: "118 mV", note: "2 layers with 0.5 mm power tracks" }
+    - { state: pass, value: "15 mV", note: "4 layers with a +5 V plane" }
+    - { state: fail, value: "+87 °C", note: "The next check: one 0.4 mm via carries all 3 A" }
+  text: "The fix moved the bottleneck, and the via check found where it went."
+  limit: "The via stays open: no tool adds vias sized for the current yet. Read the 15 mV as a lower bound, because the solver uses the plane's outline, not its filled copper."
+- id: return_path
+  title: "What a slot in the ground plane costs"
+  ask: "One 0.6 mm trace, solved to 10 GHz on four boards. KiCad's DRC is clean with the slot."
+  tries:
+    - { state: fail, value: "11.0 dB", note: "Lost at 10 GHz to a 1 × 10 mm slot" }
+    - { state: fail, value: "2 notches", note: "A ground pour stitched every 4 mm, at 8.4 and 9.8 GHz" }
+    - { state: pass, value: "7.6 dB back", note: "Stitched every 2.5 mm, and the notches are gone" }
+  text: "At 10 GHz alone the 4 mm version looks like a fix. The full sweep shows that it isn't."
+  limit: "Bare copper, with no solder mask in the model."
+- id: chip_antenna
+  title: "A chip antenna, held to its vendor's rules"
+  ask: "Lay out the Johanson 2450AT18A on a 46 × 20 mm board."
+  tries:
+    - { state: fail, value: "5 of 7", note: "Refused. The copper-free area was trimmed to save space" }
+    - { state: pass, value: "7 of 7", note: "Passes with the vendor's 4 × 6.5 mm area" }
+  text: "The check takes under a second and names the rule that fails and by how much."
+  limit: "Rules only, with no field solve: the model of the chip isn't good enough for that yet."
+- id: part_choice
+  title: "Choosing a real op-amp, open questions included"
+  ask: "5 V, offset at most 2 mV, bandwidth at least 0.5 MHz, from five TI parts."
+  tries:
+    - { state: info, value: "3 of 5", note: "Meet the brief, and no single one is best" }
+    - { state: pass, value: "TLV9001", note: "First once supply current matters most, at 60 µA" }
+    - { state: fail, value: "None", note: "Shown to work at 1.8 V: the datasheet tables are for 5 V" }
+  text: "It says when there isn't one answer, and when the data doesn't settle it."
+  limit: "Price and stock read “unknown” in the recording; your own supplier keys fetch them. A model read the datasheet values, and no person has checked them."

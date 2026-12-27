@@ -1,0 +1,43 @@
+{% assign rel = site.data.release %}<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "{{ '/#website' | absolute_url }}",
+      "name": "SilkRein",
+      "url": "{{ '/' | absolute_url }}"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "{{ '/#software' | absolute_url }}",
+      "name": "SilkRein",
+      "description": {{ site.description | jsonify }},
+      "url": "{{ '/' | absolute_url }}",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "MCP server for PCB design in KiCad",
+      "operatingSystem": "macOS, Linux, Windows",
+      "keywords": "KiCad MCP server, Model Context Protocol, PCB design, schematic, autorouting, electronics, EDA, AI agents",
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },{% if rel.version %}
+      "softwareVersion": {{ rel.version | jsonify }},{% endif %}{% if rel.url %}
+      "releaseNotes": {{ rel.url | jsonify }},{% endif %}
+      "softwareRequirements": "KiCad 10",
+      "downloadUrl": "https://pypi.org/project/silkrein/",
+      "sameAs": ["https://github.com/gchen19/SilkRein", "https://pypi.org/project/silkrein/"],
+      "image": "{{ '/assets/silkrein-social-preview.png' | absolute_url }}",
+      "author": { "@type": "Organization", "name": "GC Technology Consulting LLC", "url": "https://www.gctechnologyconsulting.com/" }
+    },
+    {
+      "@type": "VideoObject",
+      "name": "An AI agent designs a 9 V LED blinker in KiCad with SilkRein",
+      "description": "A 555 blinker goes from one prompt to a schematic, a placed and routed board and a fab package. The first build is refused because parts would sit off the board.",
+      "thumbnailUrl": "{{ '/assets/demos/blinker.jpg' | absolute_url }}",
+      "contentUrl": "{{ '/assets/demos/blinker.mp4' | absolute_url }}",
+      "uploadDate": "2026-12-23T00:00:00Z",
+      "duration": "PT56S"
+    }
+  ]
+}
+</script>

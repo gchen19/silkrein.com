@@ -1,0 +1,135 @@
+name: Build and deploy site
+
+# The site follows SilkRein's releases. Each build reads the latest release, the
+# SilkRein repo at its tag and the MCP Registry into _data/release.json
+# (scripts/release_facts.py).
+#
+#   - hourly: compares the latest release and the registry with what the live site
+#     serves at /release.json, and builds only when they differ
+#   - daily, on every push to main, and by hand: always builds
+#   - on a pull request: builds, never deploys, and attaches the site to the run
+#   - repository_dispatch "silkrein-release": for a later hook in SilkRein's
+#     publish.yml; nothing sends it yet
+#
+# Until GitHub Pages is switched on for this repo, a push or a run by hand builds and
+# checks the site without deploying it, and the scheduled runs do nothing.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "23 * * * *"   # hourly release check
+    - cron: "47 1 * * *"   # daily rebuild
+  workflow_dispatch:
+  repository_dispatch:
+    types: [silkrein-release]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: false
+
+env:
+  REPO: gchen19/SilkRein
+  REGISTRY: https://registry.modelcontextprotocol.io/v0.1/servers/io.github.gchen19%2Fsilkrein/versions/latest
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      build: ${{ steps.decide.outputs.build }}
+      deploy: ${{ steps.decide.outputs.deploy }}
+    steps:
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          HOURLY: ${{ github.event_name == 'schedule' && github.event.schedule == '23 * * * *' }}
+        run: |
+          deploy=false
+          if [ "$EVENT" != "pull_request" ] && gh api "repos/$GITHUB_REPOSITORY/pages" > /dev/null 2>&1; then
+            deploy=true
+          fi
+          echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT" = "schedule" ] && [ "$deploy" = "false" ]; then
+            echo "GitHub Pages isn't switched on yet, so there is nothing to update."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$HOURLY" != "true" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          latest=$(gh api "repos/$REPO/releases/latest" --jq '.tag_name') || latest=""
+          listed=$(curl -fsSL --retry 2 "$REGISTRY" | jq -r 'has("server")') || listed=false
+          want="${latest#v} ${listed:-false}"
+          live=$(curl -fsSL --retry 2 "https://www.silkrein.com/release.json" | jq -r '"\(.version) \(.registry)"') || live=""
+          echo "Latest: $want. Live site: ${live:-unknown}."
+          if [ -n "$latest" ] && [ "$want" = "$live" ]; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the latest SilkRein release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$REPO/releases/latest" > /tmp/rel.json; then
+            tag=$(jq -r '.tag_name' /tmp/rel.json)
+            mkdir -p /tmp/tag
+            for f in packages/silkrein/pyproject.toml mcpb/manifest.json evals/tool_groups.json; do
+              gh api "repos/$REPO/contents/${f}?ref=${tag}" \
+                -H "Accept: application/vnd.github.raw" > "/tmp/tag/$(basename "$f")" \
+                || echo "::warning::Could not fetch ${f} at ${tag}"
+            done
+            curl -fsSL --retry 2 "$REGISTRY" > /tmp/registry.json || rm -f /tmp/registry.json
+            python3 -I scripts/release_facts.py /tmp/rel.json /tmp/tag /tmp/registry.json _data/release.json
+            cat _data/release.json
+          else
+            echo "::warning::Could not read the latest SilkRein release; keeping _data/release.json as committed."
+          fi
+      - uses: actions/configure-pages@v5
+        if: needs.check.outputs.deploy == 'true'
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - name: Check the page shows this release
+        run: python3 -I scripts/check_site.py _site _data/release.json
+      - uses: actions/upload-pages-artifact@v3
+        if: needs.check.outputs.deploy == 'true'
+      - uses: actions/upload-artifact@v4
+        if: needs.check.outputs.deploy != 'true'
+        with:
+          name: site-preview
+          path: _site/
+
+  deploy:
+    needs: [check, build]
+    if: needs.check.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
