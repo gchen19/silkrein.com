@@ -28,8 +28,11 @@ def warn(msg: str) -> None:
     print(f"::warning::{msg}")
 
 
-def summary_from_notes(body: str) -> str:
-    """The release notes' first paragraph, on one line."""
+def summary_from_notes(body: str, tag: str) -> str:
+    """The release notes' first paragraph, on one line. Links that are relative to
+    the SilkRein repo are made absolute, since they would break on this site."""
+    body = re.sub(r"\]\((?!https?://|#|mailto:)(?:\./)?([^)\s]+)\)",
+                  rf"](https://github.com/gchen19/SilkRein/blob/{tag}/\1)", body)
     for para in re.split(r"\n\s*\n", body.strip()):
         para = para.strip()
         if para and not para.startswith("#"):
@@ -92,7 +95,7 @@ def main(rel_path: str, tag_dir: str, registry: str, out_path: str) -> None:
         "url": rel["html_url"],
         "date": rel.get("published_at") or "",
         "mcpb": mcpbs[0] if mcpbs else f"silkrein-{version}.mcpb",
-        "summary": summary_from_notes(rel.get("body") or ""),
+        "summary": summary_from_notes(rel.get("body") or "", rel["tag_name"]),
     }
     for label, read in (("package facts", lambda: package_facts(tag)),
                         ("tool counts", lambda: tool_facts(tag)),
