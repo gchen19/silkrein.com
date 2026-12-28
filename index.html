@@ -28,8 +28,11 @@ layout: default
      <div><dt>You need</dt><dd>KiCad 10</dd></div>
     </dl>
    </div>
-   <figure class="board">
-    <img src="{{ '/assets/board.svg' | relative_url }}" width="860" height="920" alt="The SilkRein logo as a circuit board: loose connections from a chip are gathered into an S-shaped ribbon of seven red traces that ends in a row of gold pads">
+   <figure class="logo">
+    <picture>
+     <source srcset="{{ '/assets/silkrein-logo-dark.svg' | relative_url }}" media="(prefers-color-scheme:dark)">
+     <img src="{{ '/assets/silkrein-logo-light.svg' | relative_url }}" width="512" height="512" alt="The SilkRein logo: four red traces, plaited over and under each other into an S, run from the crossed connections of a chip to four matching gold pads">
+    </picture>
    </figure>
   </div>
  </div>

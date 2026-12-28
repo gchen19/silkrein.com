@@ -17,6 +17,7 @@ minute or two.
 | The list of tools | `_data/capabilities.yml` |
 | What each tool profile is for | `_data/profiles.yml` |
 | Colours and layout | `assets/site.css` |
+| The logo | `assets/silkrein-logo-light.svg` and `-dark.svg`, copied unchanged from `logo/svg/` in the SilkRein repo |
 
 The recordings come from `docs/demos/` in the SilkRein repo. When one is recorded
 again there, copy its `.mp4` and poster here and check the numbers against its
