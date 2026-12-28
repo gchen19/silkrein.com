@@ -12,7 +12,7 @@ permalink: /blog/
   <ul>{% for p in site.posts %}
    <li>
     <time datetime="{{ p.date | date: '%Y-%m-%d' }}">{{ p.date | date: "%-d %b %Y" }}</time>
-    <div><h2><a href="{{ p.url | relative_url }}">{{ p.title | escape }}</a></h2><p>{{ p.description | escape }}</p></div>
+    <div><h2><a href="{{ p.url | relative_url }}">{{ p.title | escape }}</a></h2><p>{{ p.description | escape }}</p><p class="when">{% include byline.html author=p.author %}</p></div>
    </li>{% endfor %}
   </ul>
   <p class="fine"><a href="{{ '/blog/feed.xml' | relative_url }}">Atom feed</a></p>

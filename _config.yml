@@ -6,7 +6,6 @@ markdown: kramdown
 kramdown:
   input: GFM
 permalink: /blog/:title/
-author: George Chen
 feed:
   path: /blog/feed.xml
 plugins:

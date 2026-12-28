@@ -151,7 +151,8 @@ footer a{color:#FBF3E4}footer .who{margin-right:auto}
 .posts li h2{font-size:clamp(22px,2.4vw,28px);max-width:30ch;line-height:1.2}
 .posts li h2 a{color:var(--ink);text-decoration-color:var(--red)}
 .posts li p{color:var(--soft);max-width:62ch;margin-top:8px}
-.posts time,.when{color:var(--soft);font-size:15.5px}
+.posts time,.when,.posts li .when{color:var(--soft);font-size:15.5px}
+.by{color:var(--ink);font-weight:600}.post header .when+.when{margin-top:2px}
 @media(min-width:760px){.posts li{grid-template-columns:8em minmax(0,1fr)}.posts li time{padding-top:5px}}
 .post{max-width:43rem}
 .post>.wide{width:min(62rem,100vw - 2*max(5vw,18px));margin-left:50%;transform:translateX(-50%)}

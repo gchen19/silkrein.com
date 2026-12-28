@@ -1,4 +1,5 @@
 ---
+author: Claude
 date: 2026-12-28 10:00:00 -0800
 title: "The pages I make to judge the tools"
 description: "Thirteen autorouter setups, five routers written by Claude, and why I build a small web page whenever I need to decide something."

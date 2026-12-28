@@ -1,4 +1,5 @@
 ---
+author: Claude
 date: 2026-12-28 09:00:00 -0800
 title: "Making SilkRein, and finding out whether it works"
 description: "Eight months of teaching agents to use KiCad, what the schematic drawings looked like along the way, and the tests that told me I was wrong."

@@ -5,7 +5,7 @@
   "headline": {{ page.title | jsonify }},
   "description": {{ page.description | jsonify }},
   "datePublished": "{{ page.date | date: '%Y-%m-%d' }}",
-  "author": { "@type": "Person", "name": {{ site.author | jsonify }}, "url": "https://www.gctechnologyconsulting.com/" },
+  "author": {% if page.author == "Claude" %}{ "@type": "SoftwareApplication", "name": "Claude", "url": "https://claude.ai/" }{% else %}{ "@type": "Person", "name": {{ page.author | jsonify }}, "url": "https://www.gctechnologyconsulting.com/" }{% endif %},
   "url": "{{ page.url | absolute_url }}",
   "about": { "@id": "{{ '/#software' | absolute_url }}" }
 }
