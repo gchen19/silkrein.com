@@ -1,0 +1,21 @@
+---
+layout: default
+title: Blog
+description: How SilkRein is made, how it is tested, and what the tests got wrong.
+permalink: /blog/
+---
+{% include blog-nav.html %}
+<main class="band">
+ <div class="wrap posts">
+  <h1>Blog</h1>
+  <p class="lede">{{ page.description | escape }}</p>
+  <ul>{% for p in site.posts %}
+   <li>
+    <time datetime="{{ p.date | date: '%Y-%m-%d' }}">{{ p.date | date: "%-d %b %Y" }}</time>
+    <div><h2><a href="{{ p.url | relative_url }}">{{ p.title | escape }}</a></h2><p>{{ p.description | escape }}</p></div>
+   </li>{% endfor %}
+  </ul>
+  <p class="fine"><a href="{{ '/blog/feed.xml' | relative_url }}">Atom feed</a></p>
+ </div>
+</main>
+{% include footer.html %}

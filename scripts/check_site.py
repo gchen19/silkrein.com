@@ -30,6 +30,20 @@ for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', p
 if json.loads((site / "release.json").read_text(encoding="utf-8")).get("version") != rel["version"]:
     problems.append("/release.json is from another release")
 
+# The blog: every page is rendered, and its links and pictures on this site exist
+for post in sorted((site / "blog").rglob("*.html")):
+    text, name = post.read_text(encoding="utf-8"), post.relative_to(site)
+    if re.search(r"\{\{|\{%", text):
+        problems.append(f"{name}: unrendered Liquid")
+    for ref, anchor in set(re.findall(r'(?:src|href)="/([^"#]*)(?:#([^"]+))?"', text)):
+        target = site / ref / "index.html" if ref == "" or ref.endswith("/") else site / ref
+        if not target.exists():
+            problems.append(f"{name}: missing /{ref}")
+        elif anchor and f'id="{anchor}"' not in target.read_text(encoding="utf-8"):
+            problems.append(f"{name}: no element for /{ref}#{anchor}")
+    for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', text, re.S):
+        json.loads(block)
+
 for p in problems:
     print(f"::error::{p}")
 print(f"Site shows v{rel['version']}, {len(problems)} problems")

@@ -1,0 +1,16 @@
+---
+layout: default
+---
+{% include blog-nav.html %}
+<main class="band">
+ <article class="wrap post">
+  <header>
+   <p class="when"><time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%-d %B %Y" }}</time> · {{ site.author }}</p>
+   <h1>{{ page.title | escape }}</h1>
+   <p class="lede">{{ page.description | escape }}</p>
+  </header>
+{{ content }}
+  <p class="more"><a href="{{ '/blog/' | relative_url }}">All posts</a></p>
+ </article>
+</main>
+{% include footer.html %}

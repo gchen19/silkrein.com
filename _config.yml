@@ -5,8 +5,16 @@ baseurl: ""
 markdown: kramdown
 kramdown:
   input: GFM
+permalink: /blog/:title/
+author: George Chen
+feed:
+  path: /blog/feed.xml
 plugins:
+  - jekyll-feed
   - jekyll-sitemap
+defaults:
+  - scope: { path: "", type: posts }
+    values: { layout: post }
 exclude:
   - README.md
   - scripts

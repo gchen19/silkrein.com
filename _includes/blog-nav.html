@@ -1,0 +1,11 @@
+<header class="band hero slim">
+ <div class="wrap">
+  <nav aria-label="Main">
+   <a class="brand" href="{{ '/' | relative_url }}">SilkRein</a>
+   <a href="{{ '/#demo' | relative_url }}">Demo</a>
+   <a href="{{ '/#install' | relative_url }}">Install</a>
+   <a href="{{ '/blog/' | relative_url }}"{% if page.url == '/blog/' %} aria-current="page"{% endif %}>Blog</a>
+   <a href="https://github.com/gchen19/SilkRein">GitHub</a>
+  </nav>
+ </div>
+</header>

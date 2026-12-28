@@ -13,6 +13,8 @@ minute or two.
 | To change | Edit |
 |---|---|
 | Page text | `index.html` |
+| A blog post | One Markdown file in `_posts/`, named `YYYY-MM-DD-short-name.md`; copy the top block of an existing post. Pictures go in `assets/blog/` |
+| The blog's list of posts | `blog/index.html` (it fills itself from `_posts/`) |
 | The recordings and their numbers | `_data/demos.yml`, with the video and poster in `assets/demos/` |
 | The list of tools | `_data/capabilities.yml` |
 | What each tool profile is for | `_data/profiles.yml` |
@@ -45,7 +47,7 @@ the workflow by hand turns them back on.
 ## Preview locally
 
 ```sh
-gem install jekyll -v 3.10.0 && gem install kramdown-parser-gfm jekyll-sitemap webrick
+gem install jekyll -v 3.10.0 && gem install kramdown-parser-gfm jekyll-feed jekyll-sitemap webrick
 jekyll serve
 ```
 

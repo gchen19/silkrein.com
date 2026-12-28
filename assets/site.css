@@ -141,3 +141,38 @@ footer.band{padding-block:30px}
 footer .wrap{display:flex;gap:10px 26px;flex-wrap:wrap}
 footer a{color:#FBF3E4}footer .who{margin-right:auto}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* blog */
+.slim{padding-block:14px}
+.slim nav a[aria-current]{text-decoration:underline;text-decoration-thickness:2px}
+.posts h1,.post h1{font-size:clamp(34px,4.6vw,56px);line-height:1.05;letter-spacing:-.03em;max-width:20ch}
+.posts ul{list-style:none;margin-top:40px;border-top:2px solid var(--ink)}
+.posts li{display:grid;gap:6px 32px;padding:26px 0;border-bottom:1px solid var(--line)}
+.posts li h2{font-size:clamp(22px,2.4vw,28px);max-width:30ch;line-height:1.2}
+.posts li h2 a{color:var(--ink);text-decoration-color:var(--red)}
+.posts li p{color:var(--soft);max-width:62ch;margin-top:8px}
+.posts time,.when{color:var(--soft);font-size:15.5px}
+@media(min-width:760px){.posts li{grid-template-columns:8em minmax(0,1fr)}.posts li time{padding-top:5px}}
+.post{max-width:43rem}
+.post>.wide{width:min(62rem,100vw - 2*max(5vw,18px));margin-left:50%;transform:translateX(-50%)}
+@media(max-width:480px){.slim nav{column-gap:14px}.slim nav .brand{font-size:21px}}
+.post header{margin-bottom:12px}.post h1{margin-top:10px}
+.post>p,.post>ul,.post>ol,.post>blockquote{margin-top:18px}
+.post>ul,.post>ol{padding-left:1.25em;display:grid;gap:8px}
+.post>h2{font-size:clamp(25px,2.8vw,33px);margin-top:56px;max-width:26ch;line-height:1.15}
+.post>h3{margin-top:34px}
+.post blockquote{margin-inline:0;padding:2px 0 2px 20px;border-left:4px solid var(--gold);font-size:19px}
+.post figure{margin-top:32px;margin-bottom:14px}
+.post figure .sheet{background:#F5F4EE;border-radius:8px;padding:14px}
+.post figure img{width:100%}
+.post figcaption{color:var(--soft);font-size:15px;margin-top:10px;max-width:70ch}
+.pair{display:grid;gap:20px}
+.pair>div>p{font-weight:600;font-size:15.5px;margin-bottom:8px}
+@media(min-width:820px){.pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.post .t{overflow-x:auto;margin-top:26px}
+.post table{border-collapse:collapse;width:100%;font-size:16px}
+.post th,.post td{text-align:left;padding:10px 16px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.post thead th{border-bottom:2px solid var(--ink);font-size:15px}
+.post tbody th{font-weight:600}
+.post .y{color:var(--pass);font-weight:600}
+.post .more{margin-top:56px;padding-top:18px;border-top:1px solid var(--line)}
